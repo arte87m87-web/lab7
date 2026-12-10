@@ -1,6 +1,8 @@
 // Тип файлу визначаємо за вмістом (сигнатурою), а не за тим, що повідомив клієнт
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
+export const MIME_BY_EXT = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+
 export function detectImage(buf) {
   if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
     return { ext: 'jpg', mime: 'image/jpeg' };
