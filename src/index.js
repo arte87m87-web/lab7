@@ -1,7 +1,8 @@
 import { Command } from 'commander';
-import express from 'express';
 import fs from 'node:fs';
-import pg from 'pg';
+import { createApp } from './app.js';
+import { pool } from './db.js';
+import { createPhotoStore } from './photos.js';
 
 const program = new Command();
 program
@@ -13,21 +14,10 @@ const { address, port, dir } = program.opts();
 
 fs.mkdirSync(dir, { recursive: true });
 
-const pool = new pg.Pool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  user: process.env.POSTGRES_USER,
-  password: process.env.POSTGRES_PASSWORD,
-  database: process.env.POSTGRES_DB,
-});
+await pool.query('SELECT 1');
+console.log('Database connection OK');
 
-const app = express();
-
-app.get('/health', async (req, res) => {
-  await pool.query('SELECT 1');
-  res.json({ status: 'ok' });
-});
-
+const app = createApp({ pool, photos: createPhotoStore(dir) });
 app.listen(port, address, () => {
   console.log(`Server: http://${address}:${port}, photos: ${dir}`);
 });
